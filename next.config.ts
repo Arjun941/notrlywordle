@@ -13,4 +13,10 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'placehold.
+        hostname: 'placehold.co',
+      },
+    ],
+  },
+};
+
+export default nextConfig;
