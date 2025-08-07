@@ -5,7 +5,7 @@ import { GameBoard } from "@/components/game-board";
 import { GameOverDialog } from "@/components/game-over-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import { RotateCw } from "lucide-react";
+import { RotateCw, Loader } from "lucide-react";
 import type { TileStatus } from "@/types";
 import {
   getWordList,
@@ -14,6 +14,8 @@ import {
   WORD_LENGTH,
   MAX_GUESSES,
 } from "@/lib/game";
+import { useAuth } from "@/context/auth-context";
+import { useRouter } from "next/navigation";
 
 type GameStatus = "playing" | "win" | "loss";
 
@@ -29,6 +31,9 @@ export default function Home() {
   const { toast } = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
+
   const startNewGame = useCallback((words: string[]) => {
     setSolution(getRandomWord(words));
     setGuesses([]);
@@ -37,6 +42,12 @@ export default function Home() {
     setIsRevealing(false);
     inputRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/login");
+    }
+  }, [user, authLoading, router]);
 
   useEffect(() => {
     const initGame = async () => {
@@ -54,8 +65,10 @@ export default function Home() {
       }
       setIsLoading(false);
     };
-    initGame();
-  }, [startNewGame, toast]);
+    if (user) {
+      initGame();
+    }
+  }, [startNewGame, toast, user]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (gameStatus !== "playing") return;
@@ -99,10 +112,10 @@ export default function Home() {
     }, revealDuration);
   };
 
-  if (isLoading) {
+  if (authLoading || isLoading || !user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <RotateCw className="w-8 h-8 animate-spin text-muted-foreground" />
+        <Loader className="w-8 h-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -110,18 +123,9 @@ export default function Home() {
   return (
     <>
       <div
-        className="flex flex-col items-center justify-center min-h-screen p-4"
+        className="flex flex-col items-center justify-center min-h-screen p-4 pt-20"
         onClick={() => inputRef.current?.focus()}
       >
-        <header className="text-center mb-8">
-          <h1 className="text-5xl md:text-6xl font-bold tracking-tighter font-headline">
-            LexiSolve
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            Guess the {WORD_LENGTH}-letter word in {MAX_GUESSES} tries.
-          </p>
-        </header>
-
         <main className="flex-grow flex flex-col justify-center w-full">
           <form onSubmit={handleFormSubmit}>
             <input

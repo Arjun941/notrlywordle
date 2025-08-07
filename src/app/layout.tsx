@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { Toaster } from "@/components/ui/toaster";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { AuthProvider } from "@/context/auth-context";
+import { AppHeader } from "@/components/app-header";
 
 export const metadata: Metadata = {
-  title: "LexiSolve",
+  title: "NotReallyWordle",
   description: "A fun and challenging word puzzle game.",
 };
 
@@ -28,8 +30,11 @@ export default function RootLayout({
         />
       </head>
       <body className={cn("font-body antialiased")}>
-        {children}
-        <Toaster />
+        <AuthProvider>
+          <AppHeader />
+          {children}
+          <Toaster />
+        </AuthProvider>
       </body>
     </html>
   );
