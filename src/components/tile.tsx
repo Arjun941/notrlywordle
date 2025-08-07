@@ -1,3 +1,4 @@
+
 "use client";
 
 import { cn } from "@/lib/utils";
@@ -5,16 +6,14 @@ import type { TileStatus } from "@/types";
 import { cva, type VariantProps } from "class-variance-authority";
 
 const tileVariants = cva(
-  "aspect-square w-full h-full inline-flex items-center justify-center text-3xl md:text-4xl font-bold uppercase border-2 rounded-md transition-all duration-300",
+  "aspect-square w-full h-full inline-flex items-center justify-center text-3xl md:text-4xl font-bold uppercase rounded-lg transition-all duration-300",
   {
     variants: {
       status: {
-        empty: "border-muted bg-transparent",
-        typing: "border-foreground/50 bg-background animate-pop-in",
-        correct:
-          "bg-tile-correct text-tile-correct-foreground border-tile-correct",
-        present:
-          "bg-tile-present text-tile-present-foreground border-tile-present",
+        empty: "border-2 border-border bg-transparent",
+        typing: "border-2 border-primary bg-background scale-105",
+        correct: "bg-tile-correct text-tile-correct-foreground border-tile-correct",
+        present: "bg-tile-present text-tile-present-foreground border-tile-present",
         absent: "bg-tile-absent text-tile-absent-foreground border-tile-absent",
       },
     },
@@ -41,12 +40,19 @@ export function Tile({
   return (
     <div
       className={cn(
-        tileVariants({ status: status ?? "empty" }),
+        "transition-transform duration-300 ease-in-out",
         isRevealing && "animate-reveal"
       )}
       style={style}
     >
-      {letter}
+      <div
+        className={cn(
+          tileVariants({ status: status ?? "empty" }),
+          letter && status === 'typing' && "animate-pop-in"
+        )}
+      >
+        {letter}
+      </div>
     </div>
   );
 }

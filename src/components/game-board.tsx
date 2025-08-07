@@ -1,3 +1,4 @@
+
 import { Tile } from "./tile";
 import type { TileStatus } from "@/types";
 import { MAX_GUESSES, WORD_LENGTH } from "@/lib/game";
@@ -16,7 +17,7 @@ export function GameBoard({
   const rows = Array.from({ length: MAX_GUESSES });
 
   return (
-    <div className="grid grid-rows-6 gap-1.5 w-full max-w-sm mx-auto">
+    <div className="grid grid-rows-6 gap-1.5 w-full max-w-xs mx-auto">
       {rows.map((_, rowIndex) => {
         const guessData = guesses[rowIndex];
         const isCurrentTypingRow = rowIndex === guesses.length;
@@ -43,7 +44,7 @@ export function GameBoard({
                   letter={letter}
                   status={status}
                   isRevealing={isRevealing}
-                  revealDelay={colIndex * 100}
+                  revealDelay={colIndex * 300}
                 />
               );
             })}

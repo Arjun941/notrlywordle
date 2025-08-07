@@ -1,10 +1,11 @@
+
 "use client";
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function LoginPage() {
   const { user, signInWithGoogle } = useAuth();
@@ -12,22 +13,22 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (user) {
-      router.push("/");
+      router.push("/play");
     }
   }, [user, router]);
 
   return (
-    <div className="flex items-center justify-center min-h-screen">
+    <div className="flex items-center justify-center min-h-screen p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold font-headline">
-            Welcome to NotReallyWordle
+            Welcome Back!
           </CardTitle>
+          <CardDescription>
+            Sign in to continue your word-sleuthing journey.
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-4">
-          <p className="text-muted-foreground">
-            Sign in to play and track your stats.
-          </p>
           <Button onClick={signInWithGoogle} size="lg" className="w-full">
             <svg
               className="mr-2 h-4 w-4"

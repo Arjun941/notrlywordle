@@ -1,27 +1,36 @@
+
 "use client";
 
 import { useAuth } from "@/context/auth-context";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { Loader } from "lucide-react";
+import { ChartContainer, ChartTooltipContent, ChartTooltip } from "@/components/ui/chart";
 
-const-mock-data = {
+const mockData = {
   stats: {
-    gamesPlayed: 0,
-    winPercentage: 0,
-    currentStreak: 0,
-    maxStreak: 0,
+    gamesPlayed: 128,
+    winPercentage: 82,
+    currentStreak: 12,
+    maxStreak: 25,
   },
   winDistribution: [
-    { guesses: 1, count: 0 },
-    { guesses: 2, count: 0 },
-    { guesses: 3, count: 0 },
-    { guesses: 4, count: 0 },
-    { guesses: 5, count: 0 },
-    { guesses: 6, count: 0 },
+    { guesses: 1, count: 1 },
+    { guesses: 2, count: 15 },
+    { guesses: 3, count: 35 },
+    { guesses: 4, count: 30 },
+    { guesses: 5, count: 15 },
+    { guesses: 6, count: 9 },
   ],
+};
+
+const chartConfig = {
+  count: {
+    label: "Wins",
+    color: "hsl(var(--primary))",
+  },
 };
 
 export default function ProfilePage() {
@@ -36,49 +45,59 @@ export default function ProfilePage() {
 
   if (loading || !user) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-screen bg-background">
         <Loader className="w-8 h-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto p-4 pt-20">
-      <h1 className="text-4xl font-bold mb-8 font-headline">
-        {user.displayName}'s Profile
-      </h1>
+    <div className="container mx-auto p-4 pt-24 md:pt-32">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-8">
+        <div>
+           <h1 className="text-4xl font-bold tracking-tighter font-headline">
+            {user.displayName}'s Profile
+          </h1>
+          <p className="text-muted-foreground mt-1">Here are your NotReallyWordle stats.</p>
+        </div>
+      </div>
+      
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
-          <CardHeader>
-            <CardTitle>Games Played</CardTitle>
+          <CardHeader className="pb-2">
+            <CardDescription>Games Played</CardDescription>
+            <CardTitle className="text-4xl">{mockData.stats.gamesPlayed}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-4xl font-bold">{mockData.stats.gamesPlayed}</p>
+            <div className="text-xs text-muted-foreground">+2 since last session</div>
           </CardContent>
         </Card>
         <Card>
-          <CardHeader>
-            <CardTitle>Win %</CardTitle>
+          <CardHeader className="pb-2">
+            <CardDescription>Win %</CardDescription>
+            <CardTitle className="text-4xl">{mockData.stats.winPercentage}%</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-4xl font-bold">{mockData.stats.winPercentage}</p>
+            <div className="text-xs text-muted-foreground">Up from 80%</div>
           </CardContent>
         </Card>
         <Card>
-          <CardHeader>
-            <CardTitle>Current Streak</CardTitle>
+          <CardHeader className="pb-2">
+            <CardDescription>Current Streak</CardDescription>
+            <CardTitle className="text-4xl">{mockData.stats.currentStreak}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-4xl font-bold">{mockData.stats.currentStreak}</p>
+            <div className="text-xs text-muted-foreground">Keep it going!</div>
           </CardContent>
         </Card>
         <Card>
-          <CardHeader>
-            <CardTitle>Max Streak</CardTitle>
+          <CardHeader className="pb-2">
+            <CardDescription>Max Streak</CardDescription>
+            <CardTitle className="text-4xl">{mockData.stats.maxStreak}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-4xl font-bold">{mockData.stats.maxStreak}</p>
+            <div className="text-xs text-muted-foreground">Your personal best</div>
           </CardContent>
         </Card>
       </div>
@@ -91,15 +110,29 @@ export default function ProfilePage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={mockData.winDistribution}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="guesses" />
-              <YAxis allowDecimals={false} />
-              <Tooltip />
-              <Bar dataKey="count" fill="hsl(var(--primary))" />
+          <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
+            <BarChart accessibilityLayer data={mockData.winDistribution}>
+              <CartesianGrid vertical={false} />
+              <XAxis
+                dataKey="guesses"
+                tickLine={false}
+                tickMargin={10}
+                axisLine={false}
+                tickFormatter={(value) => `${value} Guesses`}
+              />
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                tickMargin={10}
+                allowDecimals={false}
+              />
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent hideLabel />}
+              />
+              <Bar dataKey="count" fill="var(--color-count)" radius={8} />
             </BarChart>
-          </ResponsiveContainer>
+          </ChartContainer>
         </CardContent>
       </Card>
     </div>
