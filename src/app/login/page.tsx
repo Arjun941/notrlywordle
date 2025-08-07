@@ -17,6 +17,16 @@ export default function LoginPage() {
     }
   }, [user, router]);
 
+  const handleSignIn = async () => {
+    try {
+      await signInWithGoogle();
+      // The useEffect above will handle the redirect on user state change.
+    } catch (error) {
+      console.error("Sign-in failed", error);
+      // Optionally, show a toast or message to the user about the failed login.
+    }
+  };
+
   return (
     <div className="flex items-center justify-center min-h-screen p-4">
       <Card className="w-full max-w-md">
@@ -29,7 +39,7 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-4">
-          <Button onClick={signInWithGoogle} size="lg" className="w-full">
+          <Button onClick={handleSignIn} size="lg" className="w-full">
             <svg
               className="mr-2 h-4 w-4"
               aria-hidden="true"
