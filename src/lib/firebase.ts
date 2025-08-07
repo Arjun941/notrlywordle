@@ -1,7 +1,8 @@
-import { initializeApp, getApps } from "firebase/app";
+
+import { initializeApp, getApps, FirebaseOptions } from "firebase/app";
 import { getAuth } from "firebase/auth";
 
-const firebaseConfig = {
+const firebaseConfig: FirebaseOptions = {
   projectId: "lexisolve-3wd9i",
   appId: "1:266270690574:web:a7c50667e6fc4e9d9f9b5f",
   storageBucket: "lexisolve-3wd9i.firebasestorage.app",
@@ -12,7 +13,11 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-const app =
-  getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+let app;
+if (getApps().length === 0) {
+  app = initializeApp(firebaseConfig);
+} else {
+  app = getApps()[0];
+}
 
 export const auth = getAuth(app);
